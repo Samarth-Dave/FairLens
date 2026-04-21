@@ -1,0 +1,54 @@
+# Model Card — {{ model_name }}
+
+**Generated:** {{ generated_at }}  
+**Framework:** {{ model_framework }}  
+**Audited by:** FairLens v1.0  
+
+---
+
+## Model Details
+
+| Field | Value |
+|-------|-------|
+| Model type | {{ model_name }} |
+| Framework | {{ model_framework }} |
+| Version | 1.0 |
+| Audit date | {{ generated_at }} |
+
+## Intended Use
+
+- **Primary use:** {{ domain }} automated decision-making
+- **Not suitable for:** Life-critical applications without additional review
+
+## Training Data
+
+- **Rows:** {{ row_count }}  
+- **Protected attributes:** {{ sensitive_attrs }}  
+- **Label:** {{ label_col }} (favorable: {{ favorable_label }})
+
+## Evaluation Results
+
+**Overall Bias Risk Score:** {{ overall_risk_score }}/100
+
+{% for metric_name, metric in metrics.items() %}
+### {{ metric_name | replace("_", " ") | title }}
+- Value: {{ "%.4f"|format(metric.get("difference") or metric.get("ratio") or 0) }}
+- Threshold: {{ metric.get("threshold", "N/A") }}
+- Status: {{ "✅ PASS" if metric.get("passed") else "❌ FAIL" }}
+{% endfor %}
+
+## Ethical Considerations
+
+This model was audited for demographic bias using state-of-the-art fairness metrics. Proxy feature
+detection was performed to identify potential back-door discrimination channels.
+
+## Caveats
+
+- Audit performed on available dataset; out-of-sample performance may vary
+- Human oversight required for consequential decisions
+- Re-audit recommended when underlying data distribution changes
+- Continuous monitoring via PSI recommended (Post-MVP)
+
+## Gemini AI Assessment
+
+{{ gemini_summary }}

@@ -1,0 +1,51 @@
+steps:
+  # Step 1: Run backend tests
+  - name: 'python:3.11'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        cd backend
+        pip install -r requirements.txt
+        pytest --tb=short -q
+
+  # Step 2: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/fairlens-api:$SHORT_SHA'
+      - 'backend/'
+
+  # Step 3: Push image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/fairlens-api:$SHORT_SHA'
+
+  # Step 4: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'fairlens-api'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/fairlens-api:$SHORT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--memory'
+      - '2Gi'
+      - '--cpu'
+      - '2'
+      - '--timeout'
+      - '600'
+      - '--concurrency'
+      - '20'
+
+images:
+  - 'gcr.io/$PROJECT_ID/fairlens-api:$SHORT_SHA'
+
+timeout: 1200s
